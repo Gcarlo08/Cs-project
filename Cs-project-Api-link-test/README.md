@@ -31,11 +31,16 @@ are saved locally and ignored by Git.
 Priority system: in development
 Graphics: in research
 API work: in research
+
+# 11/30/2026 scrum
+	-Discussed further roles and who is doing what as we conclude our project
+	-Tried to think any last minute things that we need to add --> improve GUI 
+	-Still need to ask client if there is anything else that she wants to be implemented 
+
 # 11/23/2026 scrum
 	-Did a quick check on our progress 
 	-Discussed that we are ~90% finished with the main functionality
 	-Possibly adding an remove email function after recent communication with client
-
 
 # 11/19/2026 scrum
 	-Graphics menu working
