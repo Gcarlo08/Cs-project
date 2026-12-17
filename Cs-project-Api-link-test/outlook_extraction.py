@@ -96,7 +96,7 @@ def clear_token_cache():
 # SIGN IN
 # --------------------------------------------------
 
-def sign_in():
+def sign_in(message_callback=None):
     """Authenticate the user and return an access token."""
 
     cache = load_token_cache()
@@ -137,6 +137,8 @@ def sign_in():
         )
 
     print(flow["message"])
+    if message_callback is not None:
+        message_callback(flow["message"])
 
     result = app.acquire_token_by_device_flow(flow)
 
@@ -167,7 +169,7 @@ def get_emails(access_token, max_emails=25):
     messages are available.
     """
 
-    if max_emails <= 0:
+    if max_emails is not None and max_emails <= 0:
         return []
 
     headers = {
@@ -176,7 +178,7 @@ def get_emails(access_token, max_emails=25):
     }
 
     params = {
-        "$top": min(max_emails, 100),
+        "$top": min(max_emails, 100) if max_emails is not None else 100,
         "$select": (
             "id,subject,body,bodyPreview,from,toRecipients,"
             "ccRecipients,receivedDateTime,sentDateTime,"
@@ -189,7 +191,9 @@ def get_emails(access_token, max_emails=25):
     emails = []
 
     with requests.Session() as session:
-        while url and len(emails) < max_emails:
+        while url and (
+            max_emails is None or len(emails) < max_emails
+        ):
             response = session.get(
                 url,
                 headers=headers,
@@ -207,7 +211,7 @@ def get_emails(access_token, max_emails=25):
             url = data.get("@odata.nextLink")
             params = None
 
-    return emails[:max_emails]
+    return emails if max_emails is None else emails[:max_emails]
 
 
 # --------------------------------------------------

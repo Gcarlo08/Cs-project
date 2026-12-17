@@ -20,7 +20,7 @@ if importlib.util.find_spec("msal") is None:
         str(REQUIREMENTS_FILE),
     ])
 
-import msal
+import outlook_extraction
 
 # File containing emails retrieved from Microsoft Outlook
 FILE_PATH = Path(__file__).parent / "outlook_emails.json"
@@ -29,15 +29,8 @@ FILE_PATH = Path(__file__).parent / "outlook_emails.json"
 # OUTLOOK SIGN-IN AND EMAIL EXTRACTION !
 # --------------------------------------------------
 
-def sign_in_to_outlook():
+def sign_in_to_outlook(message_callback=None, max_emails=25):
     """Authenticate with Outlook before showing the menu."""
-
-    extraction_script = Path(__file__).parent / "outlook-extraction.py"
-
-    if not extraction_script.exists():
-        print(f"\nError: {extraction_script.name} was not found.")
-        print("Make sure both Python files are in the same folder.")
-        return False
 
     print("\n" + "=" * 45)
     print("MICROSOFT OUTLOOK SIGN-IN")
@@ -45,20 +38,14 @@ def sign_in_to_outlook():
     print("Starting Outlook authentication...")
     print("Follow the Microsoft sign-in instructions below.\n")
 
-    try:
-        result = subprocess.run(
-            [sys.executable, str(extraction_script)],
-            check=False
-        )
-
-    except Exception as error:
-        print(f"\nCould not start Outlook authentication: {error}")
-        return False
-
-    if result.returncode != 0:
-        print("\nOutlook authentication or extraction failed.")
-        print("The email manager will not start.")
-        return False
+    access_token = outlook_extraction.sign_in(
+        message_callback=message_callback
+    )
+    emails = outlook_extraction.get_emails(
+        access_token=access_token,
+        max_emails=max_emails,
+    )
+    outlook_extraction.save_emails(emails)
 
     if not FILE_PATH.exists():
         print("\nError: outlook_emails.json was not created.")
@@ -475,7 +462,13 @@ def clear_cached_sign_in():
 
 def main():
     # Sign in and retrieve emails before displaying options.
-    if not sign_in_to_outlook():
+    try:
+        signed_in = sign_in_to_outlook()
+    except Exception as error:
+        print(f"\nOutlook authentication or extraction failed: {error}")
+        return
+
+    if not signed_in:
         return
 
     while True:
